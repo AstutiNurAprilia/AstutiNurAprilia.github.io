@@ -1,0 +1,21 @@
+---
+const { id, title, no = '', tone = 'default' } = Astro.props;
+const bg = { default: '', surface: 'bg-surface', pattern: '', dark: 'dark-tone bg-bg' }[tone];
+---
+<section id={id} class:list={['relative overflow-hidden border-t border-line py-20 sm:py-28', bg]}>
+  {tone === 'pattern' && <div class="bg-dots mask-fade pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>}
+  {tone === 'dark' && (
+    <>
+      <div class="bg-grid mask-fade pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+      <div class="drift pointer-events-none absolute -right-24 top-10 size-96 rounded-full bg-gold/10 blur-3xl" aria-hidden="true"></div>
+    </>
+  )}
+  <span class="outline-num pointer-events-none absolute -top-2 right-4 select-none font-serif text-[9rem] leading-none sm:text-[14rem]" aria-hidden="true">{no}</span>
+  <div class="reveal relative mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[240px_1fr]">
+    <div>
+      <span class="text-xs font-medium tracking-[.3em] text-gold">{no}</span>
+      <h2 class="mt-3 font-serif text-4xl leading-tight text-ink sm:text-5xl">{title}</h2>
+    </div>
+    <div><slot /></div>
+  </div>
+</section>

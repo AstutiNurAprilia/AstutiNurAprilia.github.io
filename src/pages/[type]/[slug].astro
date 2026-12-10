@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { p } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  return ['proyek', 'pengalaman', 'organisasi'].flatMap((type) =>
+    p[type].map((item) => ({ params: { type, slug: item.slug }, props: { item, type } })),
+  );
+}
+const { item, type } = Astro.props;
+const list = p[type];
+const next = list[(list.findIndex((x) => x.slug === item.slug) + 1) % list.length];
+const judulBagian = { proyek: 'Proyek', pengalaman: 'Pengalaman kerja', organisasi: 'Pengalaman organisasi' }[type];
+---
+<Layout title={`${item.judul} – ${p.nama}`} description={item.isi}>
+  <div class="mesh relative overflow-hidden">
+  <div class="bg-grid mask-fade pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-40" aria-hidden="true"></div>
+  <article class="relative mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    <a href={`/#${type}`} class="text-sm text-muted transition hover:text-gold">← Kembali ke {judulBagian}</a>
+
+    <p class="rise mt-10 text-xs font-medium uppercase tracking-[.3em] text-gold">{item.label}</p>
+    <h1 class="rise mt-3 font-serif text-5xl leading-[1.02] text-ink sm:text-7xl" style="animation-delay:.1s">{item.judul}</h1>
+    <p class="rise mt-4 text-muted" style="animation-delay:.2s">{item.meta}</p>
+    <p class="rise mt-8 max-w-2xl text-xl" style="animation-delay:.3s">{item.isi}</p>
+    <div class="mt-6 flex flex-wrap gap-2">{item.tag.map((t) => <span class="rounded-full border border-line px-3.5 py-1 text-xs text-ink">{t}</span>)}</div>
+
+    <div class="mt-14 grid gap-6 sm:grid-cols-2">
+      {item.galeri.map((g, i) => (
+        <figure class:list={['reveal', i === 0 && item.galeri.length > 1 ? 'sm:col-span-2' : '', item.galeri.length === 3 && i === 2 ? 'sm:col-span-2' : '']}>
+          <button data-zoom data-src={g.src} data-ket={g.ket} class="group block w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-surface" aria-label={`Perbesar: ${g.ket}`}>
+            <img src={g.src} alt={g.ket} loading={i === 0 ? 'eager' : 'lazy'} class="w-full transition duration-700 group-hover:scale-[1.03]" />
+          </button>
+          <figcaption class="mt-3 text-sm text-muted">{g.ket}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="mt-16">
+      {item.bagian.map((b) => (
+        <section class="reveal grid gap-4 border-t border-line py-10 md:grid-cols-[220px_1fr]">
+          <h2 class="font-serif text-3xl text-ink">{b.judul}</h2>
+          <ul class="space-y-3">{b.butir.map((x) => <li class="flex gap-3"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-gold"></span><span>{x}</span></li>)}</ul>
+        </section>
+      ))}
+    </div>
+
+    {item.kode && (
+      <section class="reveal grid gap-4 border-t border-line py-10 md:grid-cols-[220px_1fr]">
+        <h2 class="font-serif text-3xl text-ink">{item.kode.judul}</h2>
+        <div>
+          <p>{item.kode.penjelasan}</p>
+          <pre class="mt-5 overflow-x-auto rounded-xl bg-[#14143a] p-5 text-sm leading-relaxed text-[#f3efe6]"><code>{item.kode.isi}</code></pre>
+        </div>
+      </section>
+    )}
+
+    {item.terkait && <a href={item.terkait.href} class="inline-block border-b border-gold pb-1 text-sm font-medium text-gold">{item.terkait.teks} →</a>}
+
+    {list.length > 1 && (
+      <a href={`/${type}/${next.slug}/`} class="group mt-16 flex items-center justify-between gap-6 border-y border-line py-8">
+        <div><p class="text-xs uppercase tracking-[.3em] text-muted">Berikutnya</p><p class="mt-2 font-serif text-3xl text-ink transition group-hover:text-gold">{next.judul}</p></div>
+        <span class="font-serif text-4xl text-gold transition group-hover:translate-x-2">→</span>
+      </a>
+    )}
+  </article>
+  </div>
+
+  <dialog id="zoom" class="m-auto max-h-[92vh] max-w-[92vw] overflow-hidden rounded-xl bg-surface p-0 backdrop:bg-black/80">
+    <img id="zoom-img" alt="" class="max-h-[80vh] max-w-[92vw] object-contain" />
+    <p id="zoom-ket" class="p-4 text-sm text-body"></p>
+  </dialog>
+</Layout>
+
+<script>
+  const dlg = document.getElementById('zoom') as HTMLDialogElement;
+  const img = document.getElementById('zoom-img') as HTMLImageElement;
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    img.src = b.dataset.src!; img.alt = b.dataset.ket!;
+    document.getElementById('zoom-ket')!.textContent = b.dataset.ket!;
+    dlg.showModal();
+  }));
+  dlg.addEventListener('click', () => dlg.close());
+</script>

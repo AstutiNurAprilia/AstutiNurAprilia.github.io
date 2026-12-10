@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Row from '../components/Row.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { p } from '../data/portfolio';
+const chip = 'rounded-full border border-line px-4 py-1 text-sm text-ink';
+---
+<Layout title={`${p.nama} – Portofolio 2026`} description={p.ringkasan}>
+  <!-- HERO -->
+  <div id="hero" class="spot mesh relative overflow-hidden">
+    <div class="bg-grid mask-fade pointer-events-none absolute inset-0 opacity-50" aria-hidden="true"></div>
+    <div class="drift pointer-events-none absolute -left-24 top-24 size-80 rounded-full bg-gold/15 blur-3xl" aria-hidden="true"></div>
+    <div class="drift pointer-events-none absolute -right-24 bottom-0 size-96 rounded-full bg-indigo-500/10 blur-3xl" style="animation-delay:-6s" aria-hidden="true"></div>
+    <span class="outline-num pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-serif text-[24vw] leading-none opacity-70" aria-hidden="true">2026</span>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-10 pt-16 sm:pt-24 lg:grid-cols-[1.25fr_1fr]">
+      <div>
+        <p class="rise text-xs font-medium tracking-[.35em] text-gold">PORTOFOLIO 2026</p>
+        <h1 class="rise mt-5 font-serif text-[clamp(3.5rem,10vw,7.5rem)] leading-[.95] text-ink" style="animation-delay:.1s">Astuti <em class="text-gold">Nur Aprilia</em></h1>
+        <p class="rise mt-6 h-8 font-serif text-2xl italic text-ink" style="animation-delay:.2s"><span id="typed" class="caret"></span></p>
+        <p class="rise mt-5 max-w-xl text-lg" style="animation-delay:.3s">{p.ringkasan}</p>
+        <div class="rise mt-9 flex flex-wrap gap-3" style="animation-delay:.4s">
+          <a href="#proyek" class="rounded-full bg-ink px-7 py-3 text-sm font-semibold text-bg transition hover:bg-gold">Lihat proyek</a>
+          <a href="#kontak" class="rounded-full border border-ink px-7 py-3 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold">Hubungi saya</a>
+        </div>
+      </div>
+      <div class="rise relative mx-auto w-64 sm:w-80" style="animation-delay:.3s">
+        <div class="absolute inset-0 translate-x-4 translate-y-4 rounded-t-full border border-gold"></div>
+        <div class="relative aspect-[4/5] overflow-hidden rounded-t-full bg-[#14143a]">
+          <img src="/img/foto.webp" alt={`Foto ${p.nama}`} class="absolute inset-x-0 bottom-0 h-[92%] w-full object-contain object-bottom" />
+        </div>
+      </div>
+    </div>
+    <a href="#tentang" class="nudge relative mx-auto mb-10 block w-fit text-xs tracking-[.3em] text-muted transition hover:text-gold">GULIR ↓</a>
+  </div>
+
+  <Section no="01" tone="pattern" id="tentang" title="Perkenalan">
+    <p class="max-w-2xl text-lg">{p.tentang}</p>
+  </Section>
+
+  <Section no="02" id="keahlian" title="Keahlian">
+    <div class="grid gap-6 sm:grid-cols-2">
+      {p.kemampuan.map((k, i) => (
+        <div class:list={['group relative overflow-hidden rounded-2xl border border-line bg-surface p-7 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl', i === p.kemampuan.length - 1 && p.kemampuan.length % 2 === 1 ? 'sm:col-span-2' : '']}>
+          <span class="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-8xl text-gold/10 transition group-hover:text-gold/25" aria-hidden="true">0{i + 1}</span>
+          <h3 class="relative font-serif text-2xl text-ink">{k.judul}</h3>
+          <p class="relative mt-3">{k.isi}</p>
+          <div class="relative mt-5 flex flex-wrap gap-2">{k.tag.map((t) => <span class={chip}>{t}</span>)}</div>
+          <a href={k.href} class="relative mt-6 inline-block text-sm font-medium text-gold">{k.teks} <span class="inline-block transition group-hover:translate-x-1">→</span></a>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section no="03" tone="surface" id="pengalaman" title="Pengalaman kerja">
+    {p.pengalaman.map((x) => <Row item={x} type="pengalaman" />)}
+  </Section>
+
+  <Section no="04" tone="dark" id="proyek" title="Proyek">
+    <div class="mb-8 flex flex-wrap gap-6 border-b border-line text-sm" role="group" aria-label="Filter proyek">
+      {[['semua', 'Semua'], ['web', 'Aplikasi web'], ['excel', 'Excel']].map(([k, n], i) => (
+        <button data-filter={k} data-on={i === 0 ? 'true' : 'false'} class="-mb-px border-b-2 border-transparent pb-3 text-muted transition hover:text-ink data-[on=true]:border-gold data-[on=true]:text-ink">{n}</button>
+      ))}
+    </div>
+    <div class="grid gap-8">{p.proyek.map((x) => <ProjectCard item={x} />)}</div>
+  </Section>
+
+  <Section no="05" id="pendidikan" title="Pendidikan">
+    {p.pendidikan.map((x) => (
+      <div class="border-b border-line py-7 first:pt-0">
+        <h3 class="font-serif text-3xl text-ink">{x.judul}</h3>
+        <p class="mt-1 text-sm text-muted">{x.meta}</p>
+        {x.isi && <p class="mt-2">{x.isi}</p>}
+      </div>
+    ))}
+  </Section>
+
+  <Section no="06" tone="surface" id="organisasi" title="Pengalaman organisasi">
+    {p.organisasi.map((x) => <Row item={x} type="organisasi" />)}
+  </Section>
+
+  <Section no="07" tone="pattern" id="sertifikasi" title="Pelatihan & sertifikasi">
+    {p.sertifikasi.map((x) => x.bukti ? (
+      <button data-cert data-src={x.bukti} data-judul={x.judul} class="group flex w-full flex-wrap items-baseline justify-between gap-3 border-b border-line py-5 text-left first:pt-0">
+        <div>
+          <h3 class="font-serif text-2xl text-ink transition group-hover:text-gold">{x.judul}</h3>
+          <span class="text-sm text-muted">{x.ket}</span>
+        </div>
+        <span class="text-sm font-medium text-gold">Lihat bukti sertifikat <span class="inline-block transition group-hover:translate-x-1">→</span></span>
+      </button>
+    ) : (
+      <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-5 first:pt-0">
+        <h3 class="font-serif text-2xl text-ink">{x.judul}</h3><span class="text-sm text-muted">{x.ket}</span>
+      </div>
+    ))}
+  </Section>
+  <dialog id="cert" class="m-auto max-h-[92vh] w-[min(92vw,900px)] overflow-hidden rounded-xl bg-surface p-0 backdrop:bg-black/80">
+    <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <p id="cert-judul" class="font-serif text-xl text-ink"></p>
+      <div class="flex gap-5 text-sm">
+        <a id="cert-unduh" download target="_blank" rel="noopener" class="text-gold">Unduh</a>
+        <button id="cert-tutup" class="text-ink">Tutup ✕</button>
+      </div>
+    </div>
+    <div id="cert-isi" class="max-h-[78vh] overflow-auto bg-bg"></div>
+  </dialog>
+</Layout>
+
+<script>
+  import { p } from '../data/portfolio';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Peran yang diketik
+  const typed = document.getElementById('typed')!;
+  if (reduce) typed.textContent = p.peran[0];
+  else {
+    let r = 0, c = 0, del = false;
+    const tick = () => {
+      const w = p.peran[r];
+      typed.textContent = w.slice(0, c);
+      if (!del && c === w.length) { del = true; return setTimeout(tick, 1500); }
+      if (del && c === 0) { del = false; r = (r + 1) % p.peran.length; }
+      c += del ? -1 : 1;
+      setTimeout(tick, del ? 35 : 80);
+    };
+    tick();
+  }
+
+  // Cahaya lembut mengikuti kursor
+  const hero = document.getElementById('hero')!;
+  hero.addEventListener('pointermove', (e) => {
+    const b = hero.getBoundingClientRect();
+    hero.style.setProperty('--mx', `${e.clientX - b.left}px`);
+    hero.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+
+  // Angka berhitung naik
+  const cio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target as HTMLElement, orig = el.textContent!, m = orig.match(/[\d.,]+/);
+    if (!m || reduce) return;
+    const dec = m[0].includes(',') ? m[0].split(',')[1].length : 0, end = parseFloat(m[0].replace(',', '.')), rest = orig.replace(m[0], ''), t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min((t - t0) / 1300, 1);
+      el.textContent = (end * (1 - Math.pow(1 - k, 3))).toFixed(dec).replace('.', ',') + rest;
+      if (k < 1) requestAnimationFrame(step); else el.textContent = orig;
+    };
+    requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach((el) => cio.observe(el));
+
+  // Kartu proyek miring halus
+  if (!reduce) document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((c) => {
+    c.addEventListener('pointermove', (e) => {
+      const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+      c.style.transform = `perspective(1000px) rotateY(${x * 3}deg) rotateX(${-y * 3}deg) translateY(-4px)`;
+    });
+    c.addEventListener('pointerleave', () => (c.style.transform = ''));
+  });
+
+  // Filter proyek
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => (x.dataset.on = String(x === b)));
+    document.querySelectorAll<HTMLElement>('[data-tipe]').forEach((c) => c.classList.toggle('hidden', b.dataset.filter !== 'semua' && c.dataset.tipe !== b.dataset.filter));
+  }));
+
+  // Bukti sertifikat
+  const cert = document.getElementById('cert') as HTMLDialogElement;
+  const isi = document.getElementById('cert-isi')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-cert]').forEach((b) => b.addEventListener('click', () => {
+    const src = b.dataset.src!, judul = b.dataset.judul!;
+    document.getElementById('cert-judul')!.textContent = judul;
+    (document.getElementById('cert-unduh') as HTMLAnchorElement).href = src;
+    isi.replaceChildren();
+    if (src.toLowerCase().endsWith('.pdf')) {
+      const f = document.createElement('iframe');
+      f.src = src; f.title = `Sertifikat ${judul}`; f.className = 'h-[75vh] w-full';
+      isi.append(f);
+    } else {
+      const im = document.createElement('img');
+      im.src = src; im.alt = `Sertifikat ${judul}`; im.className = 'mx-auto max-h-[75vh] w-auto';
+      isi.append(im);
+    }
+    cert.showModal();
+  }));
+  cert.addEventListener('click', (e) => { if (e.target === cert) cert.close(); });
+  document.getElementById('cert-tutup')!.addEventListener('click', () => cert.close());
+</script>
