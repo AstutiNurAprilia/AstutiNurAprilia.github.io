@@ -21,20 +21,28 @@ const nav = [['keahlian', 'Keahlian'], ['pengalaman', 'Pengalaman'], ['proyek', 
       if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
     </script>
   </head>
-  <body class="bg-bg font-sans leading-relaxed text-body antialiased">
+  <body class="overflow-x-clip bg-bg font-sans leading-relaxed text-body antialiased">
     <div id="progress" class="fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-gold"></div>
-    <header class="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-6 py-4">
-        <a href="/" class="font-serif text-2xl tracking-wide text-ink">Astuti <em class="text-gold">N. Aprilia</em></a>
-        <button id="menu-btn" class="rounded-full border border-line px-4 py-1 text-sm text-ink md:hidden" aria-controls="menu">Menu</button>
-        <nav id="menu" class="hidden w-full flex-col gap-4 pt-4 text-sm md:flex md:w-auto md:flex-row md:items-center md:gap-5 lg:gap-7 md:pt-0" aria-label="Navigasi utama">
+    <header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+        <a href="/" class="shrink-0 whitespace-nowrap font-serif text-lg tracking-wide text-ink min-[380px]:text-xl sm:text-2xl">Astuti <em class="text-gold">N. Aprilia</em></a>
+        <nav class="hidden items-center gap-5 whitespace-nowrap text-sm xl:flex xl:gap-7" aria-label="Navigasi utama">
           {nav.map(([id, l]) => (
             <a href={`/#${id}`} class="relative text-muted transition hover:text-ink after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-gold after:transition-all hover:after:w-full">{l}</a>
           ))}
-          <button data-cv-open class="w-fit rounded-full bg-ink px-5 py-1 font-medium text-bg transition hover:bg-gold">CV</button>
-          <button data-theme-toggle class="w-fit rounded-full border border-line px-4 py-1 text-ink transition hover:border-gold hover:text-gold">Tema</button>
+          <button data-theme-toggle class="rounded-full border border-line px-4 py-1 text-ink transition hover:border-gold hover:text-gold">Tema</button>
         </nav>
+        <div class="flex shrink-0 items-center gap-2">
+          <button data-cv-open class="rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-bg transition hover:bg-gold">CV</button>
+          <button id="menu-btn" class="rounded-full border border-line px-4 py-1.5 text-sm text-ink xl:hidden" aria-controls="menu" aria-expanded="false">Menu</button>
+        </div>
       </div>
+      <nav id="menu" class="hidden max-h-[75dvh] overflow-y-auto border-t border-line px-4 pb-5 sm:px-6 xl:hidden" aria-label="Menu seluler">
+        <div class="grid grid-cols-2 gap-x-6">
+          {nav.map(([id, l]) => <a href={`/#${id}`} class="border-b border-line py-3.5 text-base text-ink">{l}</a>)}
+        </div>
+        <button data-theme-toggle class="mt-5 rounded-full border border-line px-5 py-2 text-sm text-ink">Ganti tema</button>
+      </nav>
     </header>
 
     <main><slot /></main>
@@ -55,7 +63,7 @@ const nav = [['keahlian', 'Keahlian'], ['pengalaman', 'Pengalaman'], ['proyek', 
       </div>
     </footer>
 
-    <dialog id="cv" class="m-auto h-[92vh] w-[min(94vw,980px)] overflow-hidden rounded-xl bg-surface p-0 backdrop:bg-black/80">
+    <dialog id="cv" class="m-auto h-[92dvh] w-[min(94vw,980px)] overflow-hidden rounded-xl bg-surface p-0 backdrop:bg-black/80">
       <div class="flex h-full flex-col">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <p class="font-serif text-xl text-ink">Curriculum Vitae</p>
@@ -88,8 +96,15 @@ const nav = [['keahlian', 'Keahlian'], ['pengalaman', 'Pengalaman'], ['proyek', 
       }));
 
       const menu = document.getElementById('menu');
-      document.getElementById('menu-btn')?.addEventListener('click', () => menu?.classList.toggle('hidden'));
-      menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.add('hidden')));
+      const menuBtn = document.getElementById('menu-btn');
+      menuBtn?.addEventListener('click', () => {
+        const buka = menu!.classList.toggle('hidden') === false;
+        menuBtn.setAttribute('aria-expanded', String(buka));
+        menuBtn.textContent = buka ? 'Tutup' : 'Menu';
+      });
+      const tutupMenu = () => { menu?.classList.add('hidden'); menuBtn?.setAttribute('aria-expanded', 'false'); if (menuBtn) menuBtn.textContent = 'Menu'; };
+      menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', tutupMenu));
+      matchMedia('(min-width: 1280px)').addEventListener('change', (e) => { if (e.matches) tutupMenu(); });
 
       // CV: lihat, unduh, cetak
       const CV = '/cv/CV_Astuti_Nur_Aprilia.pdf';
@@ -97,7 +112,7 @@ const nav = [['keahlian', 'Keahlian'], ['pengalaman', 'Pengalaman'], ['proyek', 
       const cvFrame = document.getElementById('cv-frame') as HTMLIFrameElement;
       document.querySelectorAll('[data-cv-open]').forEach((b) => b.addEventListener('click', () => {
         if (!cvFrame.getAttribute('src')) cvFrame.src = `${CV}#toolbar=0&navpanes=0&view=FitH`;
-        menu?.classList.add('hidden');
+        tutupMenu();
         cvDlg.showModal();
       }));
       document.getElementById('cv-close')!.addEventListener('click', () => cvDlg.close());
